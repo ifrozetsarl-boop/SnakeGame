@@ -1,0 +1,164 @@
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const menu = document.getElementById("menu");
+const startBtn = document.getElementById("startBtn");
+const hud = document.getElementById("hud");
+const scoreEl = document.getElementById("score");
+const levelEl = document.getElementById("level");
+
+const skinButtons = document.querySelectorAll(".skin-btn");
+const foodButtons = document.querySelectorAll(".food-btn");
+
+const box = 20;
+let snake = [];
+let dirX = 1;
+let dirY = 0;
+let food = {};
+let score = 0;
+let level = 1;
+let speed = 150;
+
+let game;
+let snakeColor = "green";
+let foodColor = "red";
+
+// اختيار شكل الدودة
+skinButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    snakeColor = btn.dataset.skin;
+  });
+});
+
+// اختيار شكل الطعام
+foodButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    foodColor = btn.dataset.food;
+  });
+});
+
+startBtn.addEventListener("click", startGame);
+
+function startGame() {
+  menu.style.display = "none";
+  canvas.style.display = "block";
+  hud.style.display = "block";
+
+  snake = [{ x: 9 * box, y: 10 * box }];
+  dirX = 1; dirY = 0;
+  score = 0; level = 1; speed = 150;
+  scoreEl.textContent = score;
+  levelEl.textContent = level;
+
+  spawnFood();
+
+  document.addEventListener("keydown", changeDirection);
+  game = setInterval(draw, speed);
+}
+
+function spawnFood() {
+  food = {
+    x: Math.floor(Math.random() * (canvas.width / box)) * box,
+    y: Math.floor(Math.random() * (canvas.height / box)) * box
+  };
+}
+
+function changeDirection(event) {
+  const key = event.key;
+
+  if (key === "ArrowLeft") { dirX = -1; dirY = 0; }
+  if (key === "ArrowRight") { dirX = 1; dirY = 0; }
+  if (key === "ArrowUp") { dirX = 0; dirY = -1; }
+  if (key === "ArrowDown") { dirX = 0; dirY = 1; }
+
+  if (key === "a" || key === "A") { dirX = -1; dirY = 0; }
+  if (key === "d" || key === "D") { dirX = 1; dirY = 0; }
+  if (key === "w" || key === "W") { dirX = 0; dirY = -1; }
+  if (key === "s" || key === "S") { dirX = 0; dirY = 1; }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // رسم الدودة
+  for (let i = 0; i < snake.length; i++) {
+    ctx.fillStyle = snakeColor;
+    ctx.beginPath();
+    ctx.arc(snake[i].x + box/2, snake[i].y + box/2, box/2, 0, Math.PI*2);
+    ctx.fill();
+
+    // عيون الرأس
+    if (i === 0) {
+      ctx.fillStyle = "white";
+      ctx.beginPath();
+      ctx.arc(snake[i].x + box/4, snake[i].y + box/4, box/6, 0, Math.PI*2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(snake[i].x + 3*box/4, snake[i].y + box/4, box/6, 0, Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle = "black";
+      ctx.beginPath();
+      ctx.arc(snake[i].x + box/4, snake[i].y + box/4, box/12, 0, Math.PI*2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(snake[i].x + 3*box/4, snake[i].y + box/4, box/12, 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+
+  // رسم الطعام
+  ctx.fillStyle = foodColor;
+  ctx.beginPath();
+  ctx.arc(food.x + box/2, food.y + box/2, box/2, 0, Math.PI*2);
+  ctx.fill();
+
+  ctx.fillStyle = "brown";
+  ctx.fillRect(food.x + box/2 - 2, food.y - 5, 4, 5); // ساق الطعام
+
+  // حركة الرأس
+  let headX = snake[0].x + dirX * box;
+  let headY = snake[0].y + dirY * box;
+
+  // التفاف الشاشة
+  if (headX >= canvas.width) headX = 0;
+  if (headX < 0) headX = canvas.width - box;
+  if (headY >= canvas.height) headY = 0;
+  if (headY < 0) headY = canvas.height - box;
+
+  // أكل الطعام
+  if (headX === food.x && headY === food.y) {
+    score++;
+    scoreEl.textContent = score;
+    if (score % 5 === 0) {
+      level++;
+      levelEl.textContent = level;
+      clearInterval(game);
+      speed = Math.max(50, speed - 10);
+      game = setInterval(draw, speed);
+    }
+    spawnFood();
+  } else {
+    snake.pop();
+  }
+
+  let newHead = { x: headX, y: headY };
+
+  // الاصطدام بالجسم
+  if (collision(newHead, snake)) {
+    clearInterval(game);
+    alert(`انتهت اللعبة 😢\nالتفاحات المأكولة: ${score}\nالمستوى: ${level}`);
+    menu.style.display = "block";
+    canvas.style.display = "none";
+    hud.style.display = "none";
+  }
+
+  snake.unshift(newHead);
+}
+
+function collision(head, array) {
+  for (let i = 0; i < array.length; i++) {
+    if (head.x === array[i].x && head.y === array[i].y) return true;
+  }
+  return false;
+}

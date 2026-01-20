@@ -1,0 +1,47 @@
+body {
+  background: #111;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  height: 100vh;
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: white;
+}
+
+canvas {
+  display: none;
+  background: #222;
+  border-radius: 20px;
+}
+
+#menu {
+  text-align: center;
+}
+
+#shop {
+  margin: 10px 0;
+}
+
+button {
+  padding: 8px 15px;
+  margin: 5px;
+  font-size: 16px;
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  background: #4caf50;
+  color: white;
+  transition: 0.3s;
+}
+
+button:hover {
+  background: #45a049;
+}
+
+#hud {
+  display: none;
+  margin: 10px;
+  font-size: 18px;
+}

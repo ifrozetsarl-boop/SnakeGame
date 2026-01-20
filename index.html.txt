@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>لعبة الدودة مع متجر</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="menu">
+  <h1>🐍 لعبة الدودة المتقدمة</h1>
+  <div id="shop">
+    <h2>اختيار شكل الدودة:</h2>
+    <button class="skin-btn" data-skin="green">🟢 أخضر</button>
+    <button class="skin-btn" data-skin="blue">🔵 أزرق</button>
+    <button class="skin-btn" data-skin="purple">🟣 بنفسجي</button>
+
+    <h2>اختيار شكل الطعام:</h2>
+    <button class="food-btn" data-food="red">🍎 أحمر</button>
+    <button class="food-btn" data-food="yellow">🍌 أصفر</button>
+    <button class="food-btn" data-food="pink">🍓 وردي</button>
+  </div>
+
+  <button id="startBtn">ابدأ اللعبة</button>
+</div>
+
+<div id="hud">
+  <p>التفاحات: <span id="score">0</span></p>
+  <p>المستوى: <span id="level">1</span></p>
+</div>
+
+<canvas id="game" width="500" height="500"></canvas>
+
+<script src="script.js"></script>
+</body>
+</html>
